@@ -1,10 +1,16 @@
-# Guide to the SAML-D AML notebook
+# AML monitoring architecture and workflow
 
-The [notebook](../aml_modeling.ipynb) holds every code cell, saved table, chart, and model explanation for this class MVP. The [README](../README.md) covers setup and data download. The [class report](CLASS_REPORT.md) presents the findings and limitations.
+The [notebook](../aml_modeling.ipynb) holds every code cell, saved table, chart, and model explanation for the SAML-D benchmark. The [README](../README.md) covers setup and data download. The [technical report](TECHNICAL_REPORT.md) presents the findings and limitations.
 
-## Question and scope
+## Design review
 
-Can simple detection signals and understandable classifiers prioritize synthetic transactions labeled as laundering for review? We compare three parallel detection tracks and three final classifiers. This is **transaction-level** analysis of a synthetic dataset. An alert is not an investigator finding or a Suspicious Activity Report.
+Start a design review by tracing a single transaction through the architecture. Ask three questions:
+
+1. **What does each model see?** Check that the feature values would have been available at the time of the transaction and identify which rows the model can score.
+2. **What creates an alert?** Trace the score and threshold that put a transaction into the selected queue. A track can supply a useful feature even when its standalone alerts add little coverage.
+3. **What changes if we add a detector?** Count positives recovered outside the existing queue and the additional false alerts. Standalone recall alone cannot answer that question.
+
+The benchmark compares three detection tracks and three classifiers at the transaction level. An alert represents a threshold decision against a synthetic label. In a live workflow, investigators would evaluate the alert alongside case evidence.
 
 The local SAML-D CSV has **9,504,852 transactions** from October 7, 2022 through August 23, 2023. **9,873 (0.1039%)** have `Is_laundering = 1`. The seven payment methods have different positive-label rates; Cash Deposit has 0.6239% and ACH has 0.0577%. The notebook profiles label balance, payment types, monthly rates, and amounts within one currency. These are properties of the generator, not measured bank risk.
 
@@ -103,4 +109,4 @@ Positive training rows get 10 times the weight of negative rows. This is a simpl
 
 No universal U.S. rule specifies required AML precision, recall, F1, or FPR. Institutions need risk-based coverage, investigation capacity, sound data and labels, independent validation, and ongoing monitoring. The [FFIEC BSA/AML Examination Manual](https://bsaaml.ffiec.gov/manual/AssessingComplianceWithBSARegulatoryRequirements/04) describes monitoring in relation to an institution's risk profile. This notebook does not implement analyst review, case disposition, feedback, vendor systems, or production controls.
 
-For the actual scores and coverage findings, read the [class report](CLASS_REPORT.md). The complete tables and charts remain in the [notebook](../aml_modeling.ipynb); there are no separate result files.
+For the actual scores and coverage findings, read the [technical report](TECHNICAL_REPORT.md). The complete tables and charts remain in the [notebook](../aml_modeling.ipynb); there are no separate result files.

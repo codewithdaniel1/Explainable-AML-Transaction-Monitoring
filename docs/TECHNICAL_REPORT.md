@@ -1,8 +1,10 @@
-# Explainable AML Transaction Monitoring: Class Report
+# Explainable AML Transaction Monitoring Technical Report
 
-## Research question
+## Recommendation
 
-Can three simple detection tracks provide useful signals to understandable AML models? This project compares logistic regression, XGBoost, and an Explainable Boosting Machine (EBM), then asks whether alerts from the rules, anomaly, or network tracks find labeled positives that the selected model misses without creating too much extra review work. The [project guide's architecture diagram](PROJECT_GUIDE.md#architecture-at-a-glance) shows the complete flow.
+Use **XGBoost alone as the benchmark review queue**. It led the chronological model comparison and caught **1,650 of 1,683** synthetic positives on the later test. Adding all standalone track alerts recovered **11 more positives** and added **71,076 false alerts**. Review where those misses concentrate before considering a targeted change to the queue.
+
+The analysis compares logistic regression, XGBoost, and an Explainable Boosting Machine (EBM) on shared inputs, then measures alert overlap to quantify additional coverage and review workload. The recommendation applies to this synthetic evaluation. The [architecture diagram](PROJECT_GUIDE.md#architecture-at-a-glance) shows which signals enter the models and where the standalone alert comparison occurs.
 
 ## Stage 1: Data profile, features, and time split
 
@@ -88,6 +90,6 @@ An **alert** is a transaction whose model score or track signal crosses its thre
 
 XGBoost's 0.9900 test AP is exceptionally high for a rare-label task. The inputs contain neither the target nor the generated typology field, but SAML-D may encode clean patterns that make its labels easier to predict than real investigation outcomes. The alert redesign improved standalone track detection but did not change the classifiers’ feature values or their scores. Its improvement was selected on validation labels and confirmed on this one later test split; repeating the assessment on another time period would better establish stability. This experiment does **not** isolate which earlier feature caused the classifier improvement from older notebook versions; that would require a separate ablation. The result applies to this synthetic CSV and time split, not to a live bank.
 
-The workflow is an educational approximation of detection and prioritization. It does not implement Actimize, Mantas, multi-hop graph analytics, an analyst console, case disposition, or a feedback loop. Real monitoring also needs customer context, investigation outcomes, risk-coverage review, capacity planning, independent validation, data quality controls, and ongoing monitoring. No universal U.S. AML rule prescribes a precision, recall, F1, or FPR target; the [FFIEC BSA/AML Examination Manual](https://bsaaml.ffiec.gov/manual/AssessingComplianceWithBSARegulatoryRequirements/04) describes risk-based monitoring.
+The workflow benchmarks detection and prioritization on synthetic transactions. It does not implement Actimize, Mantas, multi-hop graph analytics, an analyst console, case disposition, or a feedback loop. Real monitoring also needs customer context, investigation outcomes, risk-coverage review, capacity planning, independent validation, data quality controls, and ongoing monitoring. No universal U.S. AML rule prescribes a precision, recall, F1, or FPR target; the [FFIEC BSA/AML Examination Manual](https://bsaaml.ffiec.gov/manual/AssessingComplianceWithBSARegulatoryRequirements/04) describes risk-based monitoring.
 
 **Dataset citation:** Oztas et al., “Enhancing Anti-Money Laundering: Development of a Synthetic Transaction Monitoring Dataset,” *2023 IEEE International Conference on e-Business Engineering*, DOI [10.1109/ICEBE59045.2023.00028](https://doi.org/10.1109/ICEBE59045.2023.00028). The author notes that the distributed dataset is an updated version of the one used in the paper.

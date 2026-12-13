@@ -1,16 +1,29 @@
 # Explainable AML Transaction Monitoring
 
-A one-notebook ML class project using **SAML-D**, a synthetic transaction-monitoring dataset.
+A practitioner’s walkthrough for AML analytics leads, engineers, and model reviewers. It uses **9.5 million synthetic SAML-D transactions** to work through a monitoring design decision: what should enter the investigator queue, and how much additional review work is justified by the coverage it adds?
 
-## Which file should I read?
+## Design decision
+
+Compare three ways to use detection signals: inspect each track’s alerts on its own, score every transaction with a shared set of features, and measure what happens when the standalone alerts are added to the selected model’s queue.
+
+| Review decision | Evidence from the benchmark |
+| --- | --- |
+| Which model should anchor the queue? | XGBoost led the training time folds. On the later test, it reached **0.9900 average precision** and **98.0% recall**, catching 1,650 of 1,683 positive labels with 58 false alerts. |
+| Should the standalone alerts be added wholesale? | Adding all three tracks recovered **11 additional positives** and added **71,076 false alerts**. Keep the XGBoost queue as the benchmark and investigate the misses by payment type and typology. |
+| What evidence would a live rollout require? | Validate against documented investigation outcomes, measure coverage across segments and time periods, and set thresholds against actual investigator capacity. |
+
+The results describe a synthetic benchmark. The implementation runs in a notebook with saved outputs. It does not include a scheduled training job or deployment pipeline.
+
+## Repository guide
 
 | File | Purpose |
 | --- | --- |
-| [PROJECT_GUIDE.md](docs/PROJECT_GUIDE.md) | **Start here for the architecture:** how the three detection tracks feed the three models, and how alerts are compared. |
-| [aml_modeling.ipynb](aml_modeling.ipynb) | Run the full analysis in order. It contains all code, tables, charts, and saved outputs. |
-| [CLASS_REPORT.md](docs/CLASS_REPORT.md) | Read the findings, model metrics, coverage gaps, and limitations. |
+| [Architecture and workflow](docs/PROJECT_GUIDE.md) | Walk through the scoring path, alert logic, and validation decisions with an engineering or model review team. |
+| [Modeling notebook](aml_modeling.ipynb) | Reproduce the analysis or inspect the saved results, diagnostics, and model explanations. |
+| [Technical report](docs/TECHNICAL_REPORT.md) | Review the evidence behind the model choice and the tradeoff between coverage and workload. |
+| [Technical briefing](docs/AML_Transaction_Monitoring_Expert_Briefing.pdf) | Present the operating patterns, benchmark results, and deployment considerations. |
 
-The project uses all 9,504,852 transactions. **Rules, anomaly detection, and network fan-in/out are three sources of signals. Logistic regression, XGBoost, and EBM are three alternative classifiers that use those signals.** The notebook evaluates each track's alerts separately, then compares them with the selected classifier's alerts. See the [architecture diagram](docs/PROJECT_GUIDE.md#architecture-at-a-glance) for the exact flow.
+**Rules, anomaly detection, and network fan-in/out supply signals.** Logistic regression, XGBoost, and EBM each use those signals alongside transaction and account history features. The classifiers score every eligible transaction independently of whether a track raised an alert. See the [architecture diagram](docs/PROJECT_GUIDE.md#architecture-at-a-glance) for the scoring and alert paths.
 
 ## Set up
 
@@ -46,4 +59,4 @@ The downloaded archive used for this project has SHA-256 `3abd02c11143e395f7f0f1
 | **11–13** | Fit final models, select thresholds on validation, evaluate the later test, and compare standalone and consolidated track alerts. |
 | **14–16** | Audit missed labels, inspect each model’s explanation (including native EBM views), and summarize the result. |
 
-`Laundering_type` describes a synthetic scenario and is **excluded from all detection and model inputs** to prevent target leakage. Raw account IDs are used to calculate prior activity, then excluded from model inputs. The rules and network scores are simple teaching examples, not vendor software or full graph analytics. Scores rank synthetic labels for review; they are neither calibrated crime probabilities nor evidence of actual laundering.
+`Laundering_type` describes a synthetic scenario and is **excluded from all detection and model inputs** to prevent target leakage. Raw account IDs are used to calculate prior activity, then excluded from model inputs. The benchmark uses fixed rules and direct counterparty counts to evaluate detection signals. Scores rank synthetic labels for review; they are neither calibrated crime probabilities nor evidence of actual laundering.
