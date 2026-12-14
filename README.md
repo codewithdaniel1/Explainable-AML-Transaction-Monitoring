@@ -1,6 +1,6 @@
-# Explainable AML Transaction Monitoring
+# Explainable Anti-Money Laundering (AML) Transaction Monitoring
 
-A practitioner’s walkthrough for AML analytics leads, engineers, and model reviewers. It uses **9.5 million synthetic SAML-D transactions** to work through a monitoring design decision: what should enter the investigator queue, and how much additional review work is justified by the coverage it adds?
+A practitioner’s walkthrough for anti-money laundering analytics leads, engineers, and model reviewers. It uses **9.5 million synthetic SAML-D transactions** to work through a monitoring design decision: what should enter the investigator queue, and how much additional review work is justified by the coverage it adds?
 
 ## Design decision
 
