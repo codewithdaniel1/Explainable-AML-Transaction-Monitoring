@@ -1,6 +1,8 @@
-# Explainable Anti-Money Laundering (AML) Transaction Monitoring
+# AML System Design and Modeling
 
-A practitioner’s walkthrough for anti-money laundering analytics leads, engineers, and model reviewers. It uses **9.5 million synthetic SAML-D transactions** to work through a monitoring design decision: what should enter the investigator queue, and how much additional review work is justified by the coverage it adds?
+This project designs and evaluates an anti-money laundering (AML) transaction monitoring workflow on **9.5 million synthetic SAML-D transactions**. Fixed rules, anomaly detection, and account-network signals feed a shared set of features. Three classifiers use those features to rank transactions for investigator review.
+
+The central design decision is what belongs in the review queue. The benchmark compares the standalone detection tracks, a model-ranked queue that scores every eligible transaction, and a combined queue that adds standalone alerts to the model’s alerts. The comparison measures how many additional cases each approach catches and how much review work it creates.
 
 ## Design decision
 
