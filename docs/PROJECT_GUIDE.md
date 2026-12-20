@@ -10,9 +10,9 @@ Start a design review by tracing a single transaction through the architecture. 
 2. **What creates an alert?** Trace the score and threshold that put a transaction into the selected queue. A track can supply a useful feature even when its standalone alerts add little coverage.
 3. **What changes if we add a detector?** Count positives recovered outside the existing queue and the additional false alerts. Standalone recall alone cannot answer that question.
 
-The benchmark compares three detection tracks and three classifiers at the transaction level. An alert represents a threshold decision against a synthetic label. In a live workflow, investigators would evaluate the alert alongside case evidence.
+The benchmark compares three detection tracks and three classifiers at the transaction level. An alert represents a threshold decision against a dataset label. In a live workflow, investigators would evaluate the alert alongside case evidence.
 
-The local SAML-D CSV has **9,504,852 transactions** from October 7, 2022 through August 23, 2023. **9,873 (0.1039%)** have `Is_laundering = 1`. The seven payment methods have different positive-label rates; Cash Deposit has 0.6239% and ACH has 0.0577%. The notebook profiles label balance, payment types, monthly rates, and amounts within one currency. These are properties of the generator, not measured bank risk.
+The local SAML-D CSV has **9,504,852 transactions** from October 7, 2022 through August 23, 2023. **9,873 (0.1039%)** have `Is_laundering = 1`. The seven payment methods have different positive-label rates; Cash Deposit has 0.6239% and ACH has 0.0577%. The notebook profiles label balance, payment types, monthly rates, and amounts within one currency. These results describe the SAML-D dataset.
 
 ## Architecture at a glance
 
@@ -54,6 +54,12 @@ All of these blocks are sections of the **same [aml_modeling.ipynb](../aml_model
 | Network | Original `network_score`; earlier distinct-counterparty counts are also base inputs | `network_alert`: counterparty novelty score above its cutoff |
 
 The target label is used to **fit the classifiers**, choose their validation alert thresholds, compare candidate track designs on validation, and evaluate test results. The final anomaly and network **cutoffs** are the 99.9th percentiles of validation scores, so the cutoff values themselves do not use labels. The alert-focused track scores are separate from the continuous model features; refining them leaves XGBoost inputs unchanged.
+
+## Current transaction input baseline
+
+Section 12.1 compares XGBoost using current transaction inputs with the full feature design. On the same later test, AP is **0.1000** for the baseline and **0.9900** for the full design. The baseline catches **132 of 1,683** positives with **1 false alert**. The full design catches **1,650** with **58 false alerts**, using its own validation-selected threshold.
+
+Both fits use the same model settings and chronological split. The full design adds history, track signals, and current-transaction match indicators as a group. The comparison does not attribute the gain to any one feature, and the inspected test should be supplemented with an unused evaluation period. See the [technical report](TECHNICAL_REPORT.md#current-transaction-inputs-versus-full-feature-design).
 
 ## Notebook order
 
@@ -105,7 +111,7 @@ Positive training rows get 10 times the weight of negative rows. This is a simpl
 - **Precision** is labeled positives among alerts. **Recall** is labeled positives caught among all labeled positives.
 - **F1** balances precision and recall at the chosen threshold.
 - **False positive rate** is negative-label rows alerted divided by all negative-label rows. Even a small rate can mean many alerts with millions of rows.
-- **Alerts**, **true positives**, **false positives**, and **missed positives** are transaction counts against synthetic labels, not unique customers or investigation cases.
+- **Alerts**, **true positives**, **false positives**, and **missed positives** are transaction counts against dataset labels, not unique customers or investigation cases.
 
 No universal U.S. rule specifies required AML precision, recall, F1, or FPR. Institutions need risk-based coverage, investigation capacity, sound data and labels, independent validation, and ongoing monitoring. The [FFIEC BSA/AML Examination Manual](https://bsaaml.ffiec.gov/manual/AssessingComplianceWithBSARegulatoryRequirements/04) describes monitoring in relation to an institution's risk profile. This notebook does not implement analyst review, case disposition, feedback, vendor systems, or production controls.
 

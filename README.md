@@ -1,6 +1,6 @@
 # AML System Design and Modeling
 
-This project designs and evaluates an anti-money laundering (AML) transaction monitoring workflow on **9.5 million synthetic SAML-D transactions**. Fixed rules, anomaly detection, and account-network signals feed a shared set of features. Three classifiers use those features to rank transactions for investigator review.
+This project designs and evaluates an anti-money laundering (AML) transaction monitoring workflow on **9.5 million SAML-D transactions**. Fixed rules, anomaly detection, and account-network signals feed a shared set of features. Three classifiers use those features to rank transactions for investigator review.
 
 The central design decision is what belongs in the review queue. The benchmark compares the standalone detection tracks, a model-ranked queue that scores every eligible transaction, and a combined queue that adds standalone alerts to the model’s alerts. The comparison measures how many additional cases each approach catches and how much review work it creates.
 
@@ -14,7 +14,13 @@ Compare three ways to use detection signals: inspect each track’s alerts on it
 | Should the standalone alerts be added wholesale? | Adding all three tracks recovered **11 additional positives** and added **71,076 false alerts**. Keep the XGBoost queue as the benchmark and investigate the misses by payment type and typology. |
 | What evidence would a live rollout require? | Validate against documented investigation outcomes, measure coverage across segments and time periods, and set thresholds against actual investigator capacity. |
 
-The results describe a synthetic benchmark. The implementation runs in a notebook with saved outputs. It does not include a scheduled training job or deployment pipeline.
+The results describe a benchmark. The implementation runs in a notebook with saved outputs. It does not include a scheduled training job or deployment pipeline.
+
+## Feature design comparison
+
+A controlled XGBoost comparison on the same chronological split found test **average precision of 0.1000** using current transaction inputs, compared with **0.9900** using the full feature design. At each model's validation-selected F1 threshold, the baseline caught **132 of 1,683 positives** with **1 false alert**, while the full design caught **1,650** with **58 false alerts**. The baseline produced 133 alerts and the full design produced 1,708.
+
+The full design adds history, detection-track signals, and current-transaction match indicators together. The test has been inspected during development, so this comparison should be confirmed on unused data. See the [technical report](docs/TECHNICAL_REPORT.md#current-transaction-inputs-versus-full-feature-design) for the setup and results.
 
 ## Repository guide
 
@@ -58,7 +64,7 @@ The downloaded archive used for this project has SHA-256 `3abd02c11143e395f7f0f1
 | **1–4** | Load and explore SAML-D, build past-only transaction and relationship features, then split by time. |
 | **5–7** | Run fixed rules, an unsupervised anomaly score, and account-network fan-in/out signals. |
 | **8–10** | Combine track signals with base features and compare three models in expanding time folds. |
-| **11–13** | Fit final models, select thresholds on validation, evaluate the later test, and compare standalone and consolidated track alerts. |
+| **11–13** | Fit final models, select thresholds on validation, evaluate the later test, compare XGBoost with a current-transaction-input baseline, and compare standalone and consolidated track alerts. |
 | **14–16** | Audit missed labels, inspect each model’s explanation (including native EBM views), and summarize the result. |
 
-`Laundering_type` describes a synthetic scenario and is **excluded from all detection and model inputs** to prevent target leakage. Raw account IDs are used to calculate prior activity, then excluded from model inputs. The benchmark uses fixed rules and direct counterparty counts to evaluate detection signals. Scores rank synthetic labels for review; they are neither calibrated crime probabilities nor evidence of actual laundering.
+`Laundering_type` describes a scenario and is **excluded from all detection and model inputs** to prevent target leakage. Raw account IDs are used to calculate prior activity, then excluded from model inputs. The benchmark uses fixed rules and direct counterparty counts to evaluate detection signals. Scores rank dataset labels for review; they are neither calibrated crime probabilities nor evidence of actual laundering.
