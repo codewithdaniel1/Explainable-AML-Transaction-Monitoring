@@ -59,7 +59,7 @@ The target label is used to **fit the classifiers**, choose their validation ale
 
 Section 12.1 compares XGBoost using current transaction inputs with the full feature design. On the same later test, AP is **0.1000** for the baseline and **0.9900** for the full design. The baseline catches **132 of 1,683** positives with **1 false alert**. The full design catches **1,650** with **58 false alerts**, using its own validation-selected threshold.
 
-Both fits use the same model settings and chronological split. The full design adds history, track signals, and current-transaction match indicators as a group. The comparison does not attribute the gain to any one feature, and the inspected test should be supplemented with an unused evaluation period. See the [technical report](TECHNICAL_REPORT.md#current-transaction-inputs-versus-full-feature-design).
+Both fits use the same model settings, positive-class weight, and chronological split. Each selects a separate cutoff by maximizing validation F1. The baseline includes current amount, hour, weekday, payment type, currencies, and bank locations. The full design adds history, track signals, and current-transaction match indicators as a group. The comparison does not attribute the gain to any one feature, and the inspected test should be supplemented with an unused evaluation period. See the [technical report](TECHNICAL_REPORT.md#current-transaction-inputs-versus-full-feature-design).
 
 ## Notebook order
 
@@ -70,7 +70,7 @@ Both fits use the same model settings and chronological split. The full design a
 | 6 | Label-free Isolation Forest reference, anomaly scores, and alert cutoff. |
 | 7 | Earlier distinct counterparties, network score, and alert cutoff. |
 | 8–10 | Shared classifier inputs, three simple models, and expanding time-fold comparison. |
-| 11–13 | Final fit, validation-selected classifier thresholds, later test results, and track consolidation. |
+| 11–13 | Final fit, validation-selected thresholds, later test results, the current-input XGBoost baseline in 12.1, and track consolidation. |
 | 14–16 | Missed-label coverage, separate model scorecards and explanations, conclusion. |
 
 ## Time split and leakage control

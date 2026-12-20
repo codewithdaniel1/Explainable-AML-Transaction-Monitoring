@@ -68,12 +68,13 @@ Section 12.1 fits a second XGBoost model using current amount, hour, weekday, pa
 | Precision | 99.2% | 96.6% |
 | Recall | 7.8% | 98.0% |
 | F1 | 0.1454 | 0.9732 |
+| False positive rate | 0.000071% | 0.0041% |
 | Alerts | 133 | 1,708 |
 | Positive labels caught | 132 | 1,650 |
 | False alerts | 1 | 58 |
 | Positive labels missed | 1,551 | 33 |
 
-The full design adds account history, detection-track signals, and current-transaction match indicators together. On this test it improves AP by **0.8900** and catches **1,518 more positives**, while producing **57 more false alerts**. The baseline's precision is higher at its validation-selected threshold, with substantially lower recall. This comparison does not isolate the contribution of individual feature groups. The test has already been inspected during development, so it is exploratory and should be confirmed on a fresh period or independent dataset.
+The full design adds account history, detection-track signals, and current-transaction match indicators together. On validation, AP was **0.0727** for current inputs and **0.9740** for the full design. The selected thresholds were approximately **0.5378** and **0.4570**, respectively. On the later test, the full design scores **0.8900 higher AP** and catches **1,518 more positives**, while producing **57 more false alerts**. The baseline's precision is higher at its validation-selected threshold, with substantially lower recall. Test FPR uses 1,411,141 negative-label transactions as the denominator. This comparison does not isolate the contribution of individual feature groups. The test has already been inspected during development, so it is exploratory and should be confirmed on a fresh period or independent dataset.
 
 ## Stage 4: Diagnostic alert comparison
 
@@ -109,10 +110,10 @@ XGBoost's 0.9900 test AP reflects the combined inputs and evaluation design in t
 
 ## Evaluation priorities
 
-1. **Compare current transaction inputs with the full feature design.** Section 12.1 of the notebook fits a baseline using the current amount, time-derived fields, payment type, currencies, and bank locations. It compares both models using the same rows, XGBoost settings, validation F1 threshold procedure, and metrics. The full design additionally uses current-transaction match indicators, account history, and track signals, so the comparison measures their combined contribution. The test has already been inspected; confirm findings on unused data. The saved comparison reports test AP of 0.1000 for current inputs and 0.9900 for the full design.
-2. **Ablate feature groups.** Remove history, rule, anomaly, and network features in turn to measure their incremental contribution. Preserve point-in-time feature construction and report alert counts as well as AP, precision, recall, F1, and FPR.
+1. **Confirm the baseline comparison on unused data.** Freeze the feature sets, model settings, and evaluation procedure before evaluating on a fresh period or independent dataset. The current test comparison is complete and has been inspected.
+2. **Ablate feature groups.** Remove history, rule, anomaly, network, and current-transaction match features in turn to measure their incremental contribution. Preserve point-in-time feature construction and report alert counts as well as AP, precision, recall, F1, and FPR.
 3. **Evaluate a stronger EBM.** Compare the additive baseline with pairwise interactions, more boosting rounds, and multiple outer bags using the same time folds and evaluation procedure.
-4. **Quantify uncertainty and repeat on unused data.** Add day-level and, where appropriate, consecutive-day block bootstrap intervals for AP and recall, and evaluate the frozen designs on a fresh period or independent dataset.
+4. **Quantify uncertainty.** Add day-level and, where appropriate, consecutive-day block bootstrap intervals for AP and recall, using paired resamples for model comparisons.
 5. **Explore temporal multi-hop features.** Compare past-only path and cycle features with the direct-counterparty baseline before considering a graph neural network.
 
 The workflow benchmarks detection and prioritization on transactions. It does not implement Actimize, Mantas, multi-hop graph analytics, an analyst console, case disposition, or a feedback loop. Real monitoring also needs customer context, investigation outcomes, risk-coverage review, capacity planning, independent validation, data quality controls, and ongoing monitoring. No universal U.S. AML rule prescribes a precision, recall, F1, or FPR target; the [FFIEC BSA/AML Examination Manual](https://bsaaml.ffiec.gov/manual/AssessingComplianceWithBSARegulatoryRequirements/04) describes risk-based monitoring.

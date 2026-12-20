@@ -11,6 +11,7 @@ Compare three ways to use detection signals: inspect each track’s alerts on it
 | Review decision | Evidence from the benchmark |
 | --- | --- |
 | Which model should anchor the queue? | XGBoost led the training time folds. On the later test, it reached **0.9900 average precision** and **98.0% recall**, catching 1,650 of 1,683 positive labels with 58 false alerts. |
+| What did the full feature design add? | On the same test rows, current transaction inputs reached **0.1000 AP** and caught **132 positives**. The full design reached **0.9900 AP** and caught **1,650**. |
 | Should the standalone alerts be added wholesale? | Adding all three tracks recovered **11 additional positives** and added **71,076 false alerts**. Keep the XGBoost queue as the benchmark and investigate the misses by payment type and typology. |
 | What evidence would a live rollout require? | Validate against documented investigation outcomes, measure coverage across segments and time periods, and set thresholds against actual investigator capacity. |
 
@@ -20,7 +21,7 @@ The results describe a benchmark. The implementation runs in a notebook with sav
 
 A controlled XGBoost comparison on the same chronological split found test **average precision of 0.1000** using current transaction inputs, compared with **0.9900** using the full feature design. At each model's validation-selected F1 threshold, the baseline caught **132 of 1,683 positives** with **1 false alert**, while the full design caught **1,650** with **58 false alerts**. The baseline produced 133 alerts and the full design produced 1,708.
 
-The full design adds history, detection-track signals, and current-transaction match indicators together. The test has been inspected during development, so this comparison should be confirmed on unused data. See the [technical report](docs/TECHNICAL_REPORT.md#current-transaction-inputs-versus-full-feature-design) for the setup and results.
+The full design adds history, detection-track signals, and current-transaction match indicators together. The baseline uses the current amount, time-derived fields, payment type, currencies, and bank locations. Each model uses its own validation-selected threshold. This comparison measures the combined difference between the feature sets; individual contributions require ablation. The test has been inspected during development, so confirm the comparison on unused data. See the [technical report](docs/TECHNICAL_REPORT.md#current-transaction-inputs-versus-full-feature-design) for the setup and results.
 
 ## Repository guide
 
