@@ -1,0 +1,5 @@
+{
+  "large_payment": {"USD": 500000},
+  "fan_in": {"lookback_hours": 24, "min_counterparties": 2},
+  "fan_out": {"lookback_hours": 24, "min_counterparties": 2}
+}

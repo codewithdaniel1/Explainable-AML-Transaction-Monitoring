@@ -1,0 +1,7 @@
+transaction_id,occurred_at,sender_id,receiver_id,amount_minor,currency
+demo-001,2026-12-01T09:00:00Z,acct-a,acct-hub,2000,USD
+demo-002,2026-12-01T09:01:00Z,acct-b,acct-hub,3000,USD
+demo-003,2026-12-01T09:02:00Z,acct-c,acct-hub,600000,USD
+demo-004,2026-12-01T09:03:00Z,acct-hub,acct-d,10000,USD
+demo-005,2026-12-01T09:04:00Z,acct-hub,acct-e,10000,USD
+demo-006,2026-12-01T09:05:00Z,acct-hub,acct-f,10000,USD

@@ -1,5 +1,16 @@
 # AML System Design and Modeling
 
+This repository is an open-source reference for transaction monitoring. It pairs a local detector with a modeling benchmark so readers can run an alert workflow and see how different detection signals affect coverage and review workload. The [monitoring runner](monitor/README.md) accepts a normalized transaction feed, evaluates configurable rules, and records alerts with evidence and analyst decisions.
+
+```bash
+python3 -m monitor --db .aml-monitor/demo.sqlite3 ingest monitor/examples/transactions.csv --rules monitor/examples/rules.json
+python3 -m monitor --db .aml-monitor/demo.sqlite3 alerts
+```
+
+The six-transaction example runs locally with the Python standard library and a SQLite database. It demonstrates one complete workflow from ingestion to alert evidence to a recorded review decision. The [reference implementation scope](monitor/README.md#reference-implementation-scope) describes what belongs in the demo. The [bank deployment checklist](docs/BANK_PILOT_CHECKLIST.md) is a separate reference for readers evaluating how this pattern could fit into an institution.
+
+## Modeling benchmark
+
 This project designs and evaluates an anti-money laundering (AML) transaction monitoring workflow on **9.5 million SAML-D transactions**. Fixed rules, anomaly detection, and account-network signals feed a shared set of features. Three classifiers use those features to rank transactions for investigator review.
 
 The central design decision is what belongs in the review queue. The benchmark compares the standalone detection tracks, a model-ranked queue that scores every eligible transaction, and a combined queue that adds standalone alerts to the model’s alerts. The comparison measures how many additional cases each approach catches and how much review work it creates.
@@ -15,7 +26,7 @@ Compare three ways to use detection signals: inspect each track’s alerts on it
 | Should the standalone alerts be added wholesale? | Adding all three tracks recovered **11 additional positives** and added **71,076 false alerts**. Keep the XGBoost queue as the benchmark and investigate the misses by payment type and typology. |
 | What evidence would a live rollout require? | Validate against documented investigation outcomes, measure coverage across segments and time periods, and set thresholds against actual investigator capacity. |
 
-The results describe a benchmark. The implementation runs in a notebook with saved outputs. It does not include a scheduled training job or deployment pipeline.
+These results come from the notebook benchmark. The local runner evaluates its own configurable rules and records their evidence.
 
 ## Feature design comparison
 
@@ -27,6 +38,8 @@ The full design adds history, detection-track signals, and current-transaction m
 
 | File | Purpose |
 | --- | --- |
+| [Monitoring runner](monitor/README.md) | Run a local alert queue, import a normalized feed, and record review decisions. |
+| [Bank deployment checklist](docs/BANK_PILOT_CHECKLIST.md) | See the additional work an institution would need to evaluate this design. |
 | [Architecture and workflow](docs/PROJECT_GUIDE.md) | Walk through the scoring path, alert logic, and validation decisions with an engineering or model review team. |
 | [Modeling notebook](aml_modeling.ipynb) | Reproduce the analysis or inspect the saved results, diagnostics, and model explanations. |
 | [Technical report](docs/TECHNICAL_REPORT.md) | Review the evidence behind the model choice and the tradeoff between coverage and workload. |
@@ -34,7 +47,7 @@ The full design adds history, detection-track signals, and current-transaction m
 
 **Rules, anomaly detection, and network fan-in/out supply signals.** Logistic regression, XGBoost, and EBM each use those signals alongside transaction and account history features. The classifiers score every eligible transaction independently of whether a track raised an alert. See the [architecture diagram](docs/PROJECT_GUIDE.md#architecture-at-a-glance) for the scoring and alert paths.
 
-## Set up
+## Set up the modeling notebook
 
 Use Python 3.11 or newer from the repository folder:
 

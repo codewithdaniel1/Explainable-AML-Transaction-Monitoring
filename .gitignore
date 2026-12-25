@@ -6,3 +6,6 @@ __pycache__/
 .env
 data/raw/
 .DS_Store
+
+# Local transaction monitoring data
+.aml-monitor/
